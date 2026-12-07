@@ -128,6 +128,26 @@ def test_path_points_published_as_json_text_are_parsed():
     assert [(point.x, point.y) for point in map_data.path] == [(0, 0), (160, 70)]
 
 
+def test_path_points_driven_without_cleaning_are_marked_as_travel():
+    # S40 Pro: type 0 while driving to a room or home, type 1 while cleaning.
+    payload = _blank_payload() | {
+        "paths": {
+            "pose_id": 3,
+            "points": (
+                '[{"x":60,"y":60,"type":0},{"x":-1880,"y":-3360,"type":0},'
+                '{"x":-2030,"y":-3350,"type":1},{"x":-2190,"y":-3400,"type":1}]'
+            ),
+        }
+    }
+    path = MapPayloadParser().parse(payload).path
+    assert [point.travel for point in path] == [True, True, False, False]
+
+
+def test_path_points_without_a_type_are_not_travel():
+    map_data = MapPayloadParser().parse(GOLDEN_PAYLOAD)
+    assert not any(point.travel for point in map_data.path)
+
+
 @pytest.mark.parametrize("points", ["not json", '{"x": 1}', ""])
 def test_unusable_path_text_parses_as_no_path(points):
     payload = _blank_payload() | {"paths": {"pose_id": 1, "points": points}}

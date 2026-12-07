@@ -24,6 +24,10 @@ _FLAT_QUADRILATERAL_LENGTH = 8
 _FLAT_WALL_LENGTH = 4
 _FB_ATTRIBUTE_NO_GO = 0
 _FB_ATTRIBUTE_NO_MOP = 1
+# Path point ``type`` on an S40 Pro (firmware 4.5.8_0053): 0 while the vacuum
+# drives without cleaning (leaving the dock, between rooms, going home), 1
+# while it cleans. The Mi Home app draws only the cleaning points.
+_PATH_POINT_TRAVEL = 0
 
 
 class MapPayloadParser:
@@ -98,7 +102,11 @@ def _parse_path(payload: JsonObject) -> tuple[MapPoint, ...]:
     if not isinstance(points_source, list):
         return ()
     return tuple(
-        MapPoint(x=_number(point.get("x")), y=_number(point.get("y")))
+        MapPoint(
+            x=_number(point.get("x")),
+            y=_number(point.get("y")),
+            travel=point.get("type") == _PATH_POINT_TRAVEL,
+        )
         for point in points_source
         if isinstance(point, dict)
     )

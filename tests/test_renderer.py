@@ -119,3 +119,41 @@ def test_render_map_projects_the_vacuum_inside_the_image():
     x, y = rendered.coordinates.to_image(rendered.map_data.vacuum)
     assert 0 <= x < image.width
     assert 0 <= y < image.height
+
+
+def _render_path(points):
+    from dataclasses import replace
+
+    from xiaomi_vacuum_sdk.map.blob_decryptor import BlobDecryptor
+    from xiaomi_vacuum_sdk.map.payload_parser import MapPayloadParser
+
+    map_data = MapPayloadParser().parse(BlobDecryptor().decrypt(GOLDEN_BLOB, MODEL, DEVICE_ID))
+    renderer = MapRenderer(RenderOptions(layers=frozenset({Layer.PATH})))
+    rendered = renderer.render_map_data(replace(map_data, path=tuple(points)))
+    return Image.open(io.BytesIO(rendered.png)).convert("RGBA"), rendered.coordinates
+
+
+def _midpoint(coordinates, start, end):
+    (start_x, start_y), (end_x, end_y) = coordinates.to_image(start), coordinates.to_image(end)
+    return round((start_x + end_x) / 2), round((start_y + end_y) / 2)
+
+
+def test_path_layer_leaves_out_travel_legs():
+    from xiaomi_vacuum_sdk import MapPoint
+
+    cleaning_start, cleaning_end = MapPoint(-100, -100), MapPoint(0, -50)
+    travel = MapPoint(50, 0, travel=True)
+    image, coordinates = _render_path([cleaning_start, cleaning_end, travel])
+    bare, _ = _render_path([])
+    cleaning_leg = _midpoint(coordinates, cleaning_start, cleaning_end)
+    travel_leg = _midpoint(coordinates, cleaning_end, travel)
+    assert image.getpixel(cleaning_leg) != bare.getpixel(cleaning_leg)
+    assert image.getpixel(travel_leg) == bare.getpixel(travel_leg)
+
+
+def test_path_of_travel_points_only_draws_nothing():
+    from xiaomi_vacuum_sdk import MapPoint
+
+    image, _ = _render_path([MapPoint(-100, -100, travel=True), MapPoint(50, 0, travel=True)])
+    bare, _ = _render_path([])
+    assert image.tobytes() == bare.tobytes()
