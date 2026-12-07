@@ -192,11 +192,15 @@ def _draw_path(
         return image
     color = options.palette.path
     width = options.path_width
-    points = [coordinates.to_image(point) for point in path]
+    points = [(coordinates.to_image(point), point.travel) for point in path]
 
     def draw_function(draw: PilDraw) -> None:
         end_cap = None
-        for (start_x, start_y), (end_x, end_y) in pairwise(points):
+        for ((start_x, start_y), start_travel), ((end_x, end_y), end_travel) in pairwise(points):
+            if start_travel or end_travel:
+                # A travel leg is not drawn; the next cleaning stroke starts afresh.
+                end_cap = None
+                continue
             draw.line((start_x, start_y, end_x, end_y), width=width, fill=color)
             if width > _PATH_END_CAP_MINIMUM_WIDTH:
                 radius = width / 2
