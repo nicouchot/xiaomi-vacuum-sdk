@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import json
 import math
 import zlib
 from typing import TYPE_CHECKING
@@ -91,6 +92,9 @@ def _parse_vacuum(payload: JsonObject) -> MapPoint | None:
 def _parse_path(payload: JsonObject) -> tuple[MapPoint, ...]:
     paths = payload.get("paths")
     points_source: JsonValue = paths.get("points") if isinstance(paths, dict) else paths
+    if isinstance(points_source, str):
+        # The S40 Pro publishes the point list as a JSON-encoded string.
+        points_source = _decode_json_text(points_source)
     if not isinstance(points_source, list):
         return ()
     return tuple(
@@ -207,3 +211,11 @@ def _yaw_to_degrees(yaw: JsonValue) -> float:
     if abs(value) > 180.0:  # noqa: PLR2004 -- the 180° threshold is the unit heuristic itself
         return (value / 100.0) % 180.0
     return value % 180.0
+
+
+def _decode_json_text(text: str) -> JsonValue:
+    try:
+        decoded: JsonValue = json.loads(text)
+    except ValueError:
+        return None
+    return decoded
