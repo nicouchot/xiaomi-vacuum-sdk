@@ -99,3 +99,36 @@ def test_yaw_plain_degrees_pass_through():
 def test_yaw_invalid_defaults_to_zero():
     assert _yaw_to_degrees(None) == 0.0
     assert _yaw_to_degrees("north") == 0.0
+
+
+def _blank_payload() -> dict[str, object]:
+    import base64
+    import zlib
+
+    return {
+        "width": 2,
+        "height": 2,
+        "map_data": base64.b64encode(zlib.compress(b"\x00\x01\x02\x40")).decode(),
+    }
+
+
+def test_path_points_published_as_json_text_are_parsed():
+    # Shape captured from an S40 Pro (xiaomi.vacuum.ov71gl, firmware 4.5.8_0053):
+    # the point list is a JSON-encoded string next to a pose id.
+    payload = _blank_payload() | {
+        "paths": {
+            "pose_id": 1,
+            "points": (
+                '[{"x":0,"y":0,"type":0,"sweep_mop_mode":0,"yaw":0},'
+                '{"x":160,"y":70,"type":0,"sweep_mop_mode":1,"yaw":0}]'
+            ),
+        }
+    }
+    map_data = MapPayloadParser().parse(payload)
+    assert [(point.x, point.y) for point in map_data.path] == [(0, 0), (160, 70)]
+
+
+@pytest.mark.parametrize("points", ["not json", '{"x": 1}', ""])
+def test_unusable_path_text_parses_as_no_path(points):
+    payload = _blank_payload() | {"paths": {"pose_id": 1, "points": points}}
+    assert MapPayloadParser().parse(payload).path == ()
