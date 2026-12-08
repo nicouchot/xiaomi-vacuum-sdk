@@ -152,3 +152,20 @@ def test_path_points_without_a_type_are_not_travel():
 def test_unusable_path_text_parses_as_no_path(points):
     payload = _blank_payload() | {"paths": {"pose_id": 1, "points": points}}
     assert MapPayloadParser().parse(payload).path == ()
+
+
+def test_path_points_published_as_a_list_are_marked_as_travel():
+    # X20 Max (xiaomi.vacuum.d109gl, firmware 4.5.6_0406) publishes the same
+    # point fields as a plain list.
+    payload = _blank_payload() | {
+        "paths": {
+            "pose_id": 2,
+            "points": [
+                {"x": 180, "y": 520, "type": 0},
+                {"x": 140, "y": 400, "type": 1},
+                {"x": 290, "y": 390, "type": 1},
+            ],
+        }
+    }
+    path = MapPayloadParser().parse(payload).path
+    assert [point.travel for point in path] == [True, False, False]
