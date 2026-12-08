@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.3](https://github.com/roquerodrigo/xiaomi-vacuum-sdk/compare/v0.1.2...v0.1.3) (2026-12-08)
+
+### New features
+
+- Map path points now carry a travel flag, and the rendered path leaves out legs where the vacuum drives without cleaning, such as to a room or back to the dock. ([#19](https://github.com/roquerodrigo/xiaomi-vacuum-sdk/pull/19))
+
+### Bug fixes
+
+- The cleaning path layer is no longer empty on the S40 Pro, whose map payload publishes path points as JSON text. ([#19](https://github.com/roquerodrigo/xiaomi-vacuum-sdk/pull/19))
+
 ## [0.1.2](https://github.com/roquerodrigo/xiaomi-vacuum-sdk/compare/v0.1.1...v0.1.2) (2026-11-08)
 
 This release adds support for maps from Dreame-built Xiaomi-brand vacuums, including their rooms, and moves release automation to Release Autopilot.
