@@ -14,6 +14,7 @@ from .quadrilateral import Quadrilateral
 from .render_options import RenderOptions
 from .rendered_map import RenderedMap
 from .renderer import MapRenderer
+from .roborock_map_decoder import RoborockMapDecoder
 from .virtual_wall import VirtualWall
 
 __all__ = [
@@ -32,5 +33,6 @@ __all__ = [
     "Quadrilateral",
     "RenderOptions",
     "RenderedMap",
+    "RoborockMapDecoder",
     "VirtualWall",
 ]
