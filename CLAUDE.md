@@ -6,9 +6,10 @@ replacement for `python-miio` and `vacuum-map-parser-xiaomi` in the
 
 - **`miot/`** — local control over the encrypted MIoT UDP protocol
   (port 54321): handshake, AES-128-CBC payload cipher, `miIO.info`,
-  `get_properties`, `set_properties`, `action`. Async-native (asyncio
-  datagram transport), no executor needed. No legacy miIO support
-  (`get_prop`, device classes, discovery, CLI, cloud).
+  `get_properties`, `set_properties`, `action`, plus `send` for one raw
+  miIO command (pre-MIoT models such as `rockrobo.vacuum.v1`). Async-native
+  (asyncio datagram transport), no executor needed. No python-miio device
+  classes, discovery, CLI or cloud.
 - **`map/`** — cloud map blob to PNG: AES-CBC decrypt (key derived from
   model + device id, including the `xiaomi.` → `mi.` model-key quirk),
   optional `{"data": "<base64>"}` envelope unwrap, zlib inflate, JSON

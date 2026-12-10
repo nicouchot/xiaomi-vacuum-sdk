@@ -31,7 +31,9 @@ class MiotClient:
 
     Commands: ``miIO.info``, ``get_properties``, ``set_properties`` and
     ``action`` — the surface a MIoT vacuum needs. The client is
-    model-agnostic; callers provide property/action addresses.
+    model-agnostic; callers provide property/action addresses. Vacuums that
+    predate MIoT (e.g. ``rockrobo.vacuum.v1``) speak plain miIO commands over
+    the same encrypted transport; :meth:`send` carries those.
     """
 
     def __init__(
@@ -154,6 +156,20 @@ class MiotClient:
                     "action", code, f"action {address.siid}/{address.aiid} rejected"
                 )
         return result
+
+    async def send(self, method: str, params: JsonValue | None = None) -> JsonValue:
+        """
+        Send one raw miIO command and return its ``result`` as the device sent it.
+
+        For models without a MIoT spec, whose commands are named methods
+        (``get_status``, ``app_start``, ...) rather than property and action
+        addresses. ``params`` defaults to an empty list, the shape those
+        devices expect for a command without arguments. Device errors raise
+        like every other command, ``MiotAckTimeoutError`` included.
+        """
+        if not method:
+            raise ValueError("Failed to send command: method is empty")
+        return await self._transport.request(method, params if params is not None else [])
 
     async def close(self) -> None:
         """Close the underlying UDP endpoint."""

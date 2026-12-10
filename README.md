@@ -6,8 +6,8 @@ Async Python SDK for Xiaomi MIoT robot vacuums: local control over the
 encrypted MIoT UDP protocol, and rendering of the cloud map blob to PNG.
 
 Built as a focused replacement for `python-miio` + `vacuum-map-parser-xiaomi`
-covering exactly the surface a vacuum integration needs — no legacy miIO
-protocol, no CLI, no device discovery. Reference models are the Xiaomi Robot
+covering exactly the surface a vacuum integration needs — no python-miio
+device classes, no CLI, no device discovery. Reference models are the Xiaomi Robot
 Vacuum X20 Max (`xiaomi.vacuum.d109gl`) and S20+ (`xiaomi.vacuum.b108gl`);
 the API is model-agnostic and takes MIoT property/action addresses as input.
 
@@ -41,6 +41,15 @@ try:
     await client.set_property(PropertyAddress(siid=7, piid=4), 1)
 finally:
     await client.close()
+```
+
+Vacuums that predate MIoT, such as the first-generation `rockrobo.vacuum.v1`,
+take named miIO commands over the same encrypted transport. `send` carries
+one and returns the device's raw `result`:
+
+```python
+status = await client.send("get_status")  # [{"state": 8, "battery": 100, ...}]
+await client.send("set_custom_mode", [60])
 ```
 
 All calls are async-native (asyncio UDP transport, no threads). Errors form

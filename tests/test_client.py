@@ -248,3 +248,50 @@ def test_rejects_non_hexadecimal_token():
 def test_rejects_wrong_length_token():
     with pytest.raises(ValueError, match="32"):
         MiotClient("127.0.0.1", "0011223344")
+
+
+async def test_send_returns_the_raw_result_of_a_miio_command(fake_vacuum):
+    status = [{"state": 8, "battery": 100, "fan_power": 90, "error_code": 0}]
+    fake_vacuum.handlers["get_status"] = lambda payload: {"result": status}
+    client = make_client(fake_vacuum)
+    try:
+        result = await client.send("get_status")
+    finally:
+        await client.close()
+    assert result == status
+    assert fake_vacuum.received[0]["method"] == "get_status"
+    assert fake_vacuum.received[0]["params"] == []
+
+
+async def test_send_passes_params_through(fake_vacuum):
+    fake_vacuum.handlers["set_custom_mode"] = lambda payload: {"result": ["ok"]}
+    client = make_client(fake_vacuum)
+    try:
+        result = await client.send("set_custom_mode", [60])
+    finally:
+        await client.close()
+    assert result == ["ok"]
+    assert fake_vacuum.received[0]["params"] == [60]
+
+
+async def test_send_raises_device_errors(fake_vacuum):
+    fake_vacuum.handlers["app_start"] = lambda payload: {
+        "error": {"code": -10000, "message": "invalid request"}
+    }
+    client = make_client(fake_vacuum)
+    try:
+        with pytest.raises(MiotDeviceError) as excinfo:
+            await client.send("app_start")
+    finally:
+        await client.close()
+    assert excinfo.value.code == -10000
+
+
+async def test_send_rejects_an_empty_method(fake_vacuum):
+    client = make_client(fake_vacuum)
+    try:
+        with pytest.raises(ValueError, match="method is empty"):
+            await client.send("")
+    finally:
+        await client.close()
+    assert fake_vacuum.received == []
