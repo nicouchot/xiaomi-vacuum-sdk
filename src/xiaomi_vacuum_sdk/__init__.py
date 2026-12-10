@@ -19,6 +19,7 @@ from .map import (
     Quadrilateral,
     RenderedMap,
     RenderOptions,
+    RoborockMapDecoder,
     VirtualWall,
 )
 from .miot import (
@@ -60,5 +61,6 @@ __all__ = [
     "Quadrilateral",
     "RenderOptions",
     "RenderedMap",
+    "RoborockMapDecoder",
     "VirtualWall",
 ]

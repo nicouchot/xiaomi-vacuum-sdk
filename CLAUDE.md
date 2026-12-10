@@ -21,6 +21,9 @@ replacement for `python-miio` and `vacuum-map-parser-xiaomi` in the
   base64 zlib frame with a 27-byte header, a segment/wall pixel grid and a
   JSON trailer — decoded by `DreameMapDecoder` into the same `MapData`
   (plus `segments`) and drawn via `MapRenderer.render_map_data`.
+  Roborock-built models (e.g. `rockrobo.vacuum.v1`) upload a gzip stream of
+  the Roborock `rr` block format, decoded by `RoborockMapDecoder` the same
+  way.
 
 Supported devices are whatever the consumer maps: the SDK is model-agnostic
 and takes property/action addresses as input. Reference models are the
@@ -68,6 +71,8 @@ The suite is fully offline: the client talks to an in-process fake vacuum
 packet tests pin golden vectors that must match python-miio's bytes
 exactly, and map tests use golden encrypted blobs generated with the
 reference parser (`vacuum-map-parser-xiaomi`), inlined in
-`tests/map_fixtures.py`.
+`tests/map_fixtures.py`. Roborock blobs are built block by block in
+`tests/roborock_fixtures.py`; the expected values were cross-checked against
+`vacuum-map-parser-roborock`.
 Live validation against real vacuums happens via
 `examples/`, which read host/token from `.env` (never committed).

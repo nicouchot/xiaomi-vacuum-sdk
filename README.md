@@ -122,6 +122,28 @@ shows those as "Room N"). Encrypted
 Dreame frames (a `,<key>` suffix) are not supported yet and raise
 `MapDecryptError`.
 
+### Roborock-built models
+
+Roborock-built vacuums sold under the Xiaomi brand (e.g. the first-generation
+`rockrobo.vacuum.v1`) upload a gzip stream of the Roborock `rr` binary format:
+a file header, then typed blocks for the image, the charger, the robot, the
+path, the cleaned zones, the no-go and no-mop areas and the virtual walls.
+Decode it with `RoborockMapDecoder`, then draw it with the same renderer:
+
+```python
+from xiaomi_vacuum_sdk import MapRenderer, RoborockMapDecoder
+
+map_data = RoborockMapDecoder().decode(blob)
+rendered = MapRenderer().render_map_data(map_data)
+```
+
+The image is a grid of 50 mm cells. At the default scale of 8, each cell
+becomes 8 x 8 output pixels and the path, robot and charger are drawn as
+vectors at that resolution, so the output stays sharp where a 1:1 render of
+the grid would show 50 mm steps. Rooms painted in the image (newer firmware)
+become unnamed segments; their names are not part of the blob. Blocks with
+no render layer (go-to paths, obstacles, carpets) are skipped.
+
 ## Support
 
 This SDK is built and maintained on personal time, on hardware bought for the purpose. If it is useful to you, consider [sponsoring the work](https://github.com/sponsors/roquerodrigo) — it keeps the devices, the testing and the releases coming.
