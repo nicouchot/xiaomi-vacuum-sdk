@@ -1,4 +1,13 @@
-"""Decoding of the Roborock cloud map blob into :class:`MapData`."""
+"""
+Decoding of the Roborock cloud map blob into :class:`MapData`.
+
+The ``rr`` block layout (header fields, block types, pixel codes, the
+heading quirk) follows the format as read by Piotr Machowski's
+vacuum-map-parser-roborock (Apache-2.0,
+https://github.com/PiotrMachowski/Python-package-vacuum-map-parser-roborock).
+This module is a separate implementation, not a copy of that code, and the
+tests check it against that parser's output.
+"""
 
 from __future__ import annotations
 

@@ -144,6 +144,12 @@ the grid would show 50 mm steps. Rooms painted in the image (newer firmware)
 become unnamed segments; their names are not part of the blob. Blocks with
 no render layer (go-to paths, obstacles, carpets) are skipped.
 
+The format is the one read by Piotr Machowski's
+[vacuum-map-parser-roborock](https://github.com/PiotrMachowski/Python-package-vacuum-map-parser-roborock)
+(Apache-2.0), which Xiaomi Cloud Map Extractor uses. `RoborockMapDecoder` is a
+separate implementation; its tests pin values cross-checked against that
+parser.
+
 ## Support
 
 This SDK is built and maintained on personal time, on hardware bought for the purpose. If it is useful to you, consider [sponsoring the work](https://github.com/sponsors/roquerodrigo) — it keeps the devices, the testing and the releases coming.
