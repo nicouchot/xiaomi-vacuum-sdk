@@ -40,9 +40,11 @@ _ITEM_COUNT_OFFSET = 0x08
 _COUNT = struct.Struct("<h")
 _POSITION = struct.Struct("<ii")
 _ANGLE = struct.Struct("<I")
-_POINT = struct.Struct("<hh")
-_RECTANGLE = struct.Struct("<hhhh")
-_QUADRILATERAL = struct.Struct("<hhhhhhhh")
+# Coordinates are unsigned: the grid is centered near 25600 mm, so a map
+# reaching past 7.2 m from the center has coordinates above 32767.
+_POINT = struct.Struct("<HH")
+_RECTANGLE = struct.Struct("<HHHH")
+_QUADRILATERAL = struct.Struct("<HHHHHHHH")
 
 _CHARGER = 1
 _IMAGE = 2

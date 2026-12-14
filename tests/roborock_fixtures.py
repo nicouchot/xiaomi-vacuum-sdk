@@ -48,7 +48,7 @@ def position(block_type: int, x: int, y: int, angle: int | None = None) -> bytes
 
 def path(points: tuple[tuple[int, int], ...] = PATH) -> bytes:
     """A path block: a 20-byte header (length, count, point size, angle), then points."""
-    data = b"".join(struct.pack("<hh", x, y) for x, y in points)
+    data = b"".join(struct.pack("<HH", x, y) for x, y in points)
     extra = struct.pack("<III", len(points), 4, 0)
     return block(3, data, extra)
 
@@ -66,12 +66,12 @@ def full_map() -> bytes:
         position(1, *CHARGER),
         image(),
         path(),
-        counted(6, "<hhhh", [ZONE]),
+        counted(6, "<HHHH", [ZONE]),
         position(8, *ROBOT),
-        counted(9, "<hhhhhhhh", [NO_GO]),
-        counted(10, "<hhhh", [WALL]),
-        counted(12, "<hhhhhhhh", [NO_GO]),
-        counted(13, "<hhh", [(25100, 24600, 2)]),
+        counted(9, "<HHHHHHHH", [NO_GO]),
+        counted(10, "<HHHH", [WALL]),
+        counted(12, "<HHHHHHHH", [NO_GO]),
+        counted(13, "<HHH", [(25100, 24600, 2)]),
         block(1024, b"\x00" * 20),
     )
 

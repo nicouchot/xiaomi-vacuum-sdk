@@ -20,6 +20,7 @@ from roborock_fixtures import (
     ZONE,
     block,
     compressed,
+    counted,
     full_map,
     image,
     path,
@@ -90,11 +91,31 @@ def test_path_points_are_decoded_in_order():
 
 
 def test_a_path_header_of_another_length_still_yields_its_points():
-    odd = block(3, struct.pack("<hhhh", 25100, 24600, 25110, 24610), b"\x00" * 4)
+    odd = block(3, struct.pack("<HHHH", 25100, 24600, 25110, 24610), b"\x00" * 4)
     assert decode(payload(image(), odd)).path == (
         MapPoint(25100, 24600),
         MapPoint(25110, 24610),
     )
+
+
+def test_coordinates_past_the_signed_range_stay_positive():
+    """A map reaching past 7.2 m from the grid center has coordinates above 32767."""
+    far = ((25150, 24550), (33000, 34000))
+    far_wall = (25000, 24800, 36000, 24800)
+    far_area = (25000, 24500, 33000, 24500, 33000, 34000, 25000, 34000)
+    map_data = decode(
+        payload(
+            image(),
+            path(far),
+            counted(6, "<HHHH", [(25000, 24500, 33000, 34000)]),
+            counted(9, "<HHHHHHHH", [far_area]),
+            counted(10, "<HHHH", [far_wall]),
+        )
+    )
+    assert map_data.path == tuple(MapPoint(x, y) for x, y in far)
+    assert map_data.zones == (Quadrilateral.from_rectangle(25000, 24500, 33000, 34000),)
+    assert map_data.no_go_zones == (Quadrilateral(*far_area),)
+    assert map_data.virtual_walls == (VirtualWall(*far_wall),)
 
 
 def test_zones_walls_and_restricted_areas_are_decoded():
@@ -107,12 +128,12 @@ def test_zones_walls_and_restricted_areas_are_decoded():
 
 def test_a_count_past_the_data_is_clamped():
     header = struct.pack("<hh", 5, 0)
-    walls = block(10, struct.pack("<hhhh", *WALL), header)
+    walls = block(10, struct.pack("<HHHH", *WALL), header)
     assert decode(payload(image(), walls)).virtual_walls == (VirtualWall(*WALL),)
 
 
 def test_a_counted_block_without_a_count_holds_nothing():
-    assert decode(payload(image(), block(10, struct.pack("<hhhh", *WALL)))).virtual_walls == ()
+    assert decode(payload(image(), block(10, struct.pack("<HHHH", *WALL)))).virtual_walls == ()
 
 
 def test_a_map_without_overlays_has_empty_layers():
